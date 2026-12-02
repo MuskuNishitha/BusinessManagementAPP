@@ -317,6 +317,7 @@ export function BottomSheet({
   onClose,
   children,
   closeLabel = 'Close',
+  adjustKeyboardInsets = false,
 }) {
   const styles = useStyles();
   return (
@@ -337,6 +338,7 @@ export function BottomSheet({
           <View style={styles.handle} />
           <ScreenHeader title={title} />
           <ScrollView
+            automaticallyAdjustKeyboardInsets={adjustKeyboardInsets}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.sheetBody}
           >

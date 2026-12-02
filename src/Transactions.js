@@ -67,7 +67,7 @@ const formatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kolkata',
 });
 export const displayDate = date => formatter.format(new Date(date));
-function DateField({
+export function DateField({
   label: title,
   value,
   onChange,
@@ -649,7 +649,8 @@ export function EntryDetail({ navigation, route }) {
               </>
             )}
             <ErrorMessage message={error} />
-            {business?.role !== 'staff' && (
+            {item.workPaymentId && <Label muted>Linked to a work payment.</Label>}
+            {business?.role !== 'staff' && !item.workPaymentId && (
               <>
                 <Action
                   icon={Pencil}

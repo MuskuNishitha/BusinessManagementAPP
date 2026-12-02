@@ -43,6 +43,8 @@ import { EntryDetail, EntryForm, Transactions } from './Transactions';
 import { Dashboard, Reports } from './Reports';
 import { MemberForm, Members, More } from './Members';
 import { BusinessSwitch } from './BusinessSwitch';
+import { WorkDetails, WorksList } from './Works';
+import { WorkEntryForm, WorkForm } from './WorkForms';
 
 const Tabs = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -453,6 +455,10 @@ export default function BusinessApp({ AccountScreen }) {
             <Stack.Screen name="EntryDetail" component={EntryDetail} />
             <Stack.Screen name="Members" component={Members} />
             <Stack.Screen name="MemberForm" component={MemberForm} />
+            <Stack.Screen name="Works" component={WorksList} />
+            <Stack.Screen name="WorkForm" component={WorkForm} />
+            <Stack.Screen name="WorkDetails" component={WorkDetails} />
+            <Stack.Screen name="WorkEntryForm" component={WorkEntryForm} />
             <Stack.Screen
               name="Profile"
               component={AccountScreen}

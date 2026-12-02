@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Building2,
+  BriefcaseBusiness,
   Pencil,
   Save,
   Settings,
@@ -22,6 +23,7 @@ import {
   Row,
   useSave,
 } from './LedgerUI';
+import { WorkSettings } from './WorkForms';
 
 const roles = [
   {
@@ -42,6 +44,7 @@ const roleLabel = { owner: 'Owner', manager: 'Manager', staff: 'Staff' };
 
 export function More({ navigation }) {
   const { business, openBusinesses } = useBusiness();
+  const [settingsBusinessId, setSettingsBusinessId] = useState(null);
   return (
     <Page title="More">
       <Panel>
@@ -56,6 +59,9 @@ export function More({ navigation }) {
           description={business?.name}
           onPress={openBusinesses}
         />
+        {business?.workManagement?.enabled && business.role !== 'staff' && (
+          <Row title="Works" icon={BriefcaseBusiness} onPress={() => navigation.navigate('Works', { businessId: business._id })} />
+        )}
       </Panel>
       {business?.role === 'owner' && (
         <Panel>
@@ -73,8 +79,10 @@ export function More({ navigation }) {
               navigation.navigate('BusinessForm', { editing: business })
             }
           />
+          <Row title="Work Management settings" icon={Settings} onPress={() => setSettingsBusinessId(business._id)} />
         </Panel>
       )}
+      {business?.role === 'owner' && business._id === settingsBusinessId && <WorkSettings onClose={() => setSettingsBusinessId(null)} />}
     </Page>
   );
 }
