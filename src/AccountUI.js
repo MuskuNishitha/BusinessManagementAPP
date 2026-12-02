@@ -3,6 +3,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Eye, EyeOff, Lock, Phone, User, Wallet } from 'lucide-react-native';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,38 +16,54 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { themedStyles, useTheme } from './theme';
 
+const brandLogo = require('../assets/logo (1).png');
+
 export function AccountLayout({
   title,
   description,
   children,
-  welcome = false,
+  illustration,
   hasHeader = false,
 }) {
   const theme = useTheme();
   const styles = useStyles();
+  const credentials = !!illustration;
   return (
     <SafeAreaView
       edges={hasHeader ? ['left', 'right', 'bottom'] : undefined}
-      style={styles.screen}
+      style={[styles.screen, credentials && styles.credentialsScreen]}
     >
       <KeyboardAvoidingView
-        style={styles.screen}
+        style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, credentials && styles.credentialsScroll]}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.content}>
-            <View style={styles.brand}>
-              <View style={styles.brandTile}>
-                <Wallet size={28} color={theme.onStrong} />
-              </View>
+          <View
+            style={[styles.content, credentials && styles.credentialsContent]}
+          >
+            <View style={[styles.brand, credentials && styles.credentialsBrand]}>
+              {credentials ? (
+                <Image source={brandLogo} style={styles.brandLogo} />
+              ) : (
+                <View style={styles.brandTile}>
+                  <Wallet size={28} color={theme.onStrong} />
+                </View>
+              )}
               <Text style={styles.brandText}>Business Manager</Text>
             </View>
-            <View style={styles.card}>
-              <View style={[styles.intro, welcome && styles.welcome]}>
-                {welcome && <Gradient colors={theme.welcome} />}
+            {illustration && (
+              <Image
+                accessible={false}
+                source={illustration}
+                resizeMode="contain"
+                style={styles.credentialsIllustration}
+              />
+            )}
+            <View style={[styles.card, credentials && styles.credentialsCard]}>
+              <View style={styles.intro}>
                 <Text accessibilityRole="header" style={styles.title}>
                   {title}
                 </Text>
@@ -63,10 +80,20 @@ export function AccountLayout({
   );
 }
 
-export function Field({ label, icon, secureTextEntry, style, ...props }) {
+export function Field({
+  label,
+  icon,
+  secureTextEntry,
+  style,
+  error,
+  onFocus,
+  onBlur,
+  ...props
+}) {
   const theme = useTheme();
   const styles = useStyles();
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
   const Icon =
     icon ||
     (secureTextEntry
@@ -80,7 +107,9 @@ export function Field({ label, icon, secureTextEntry, style, ...props }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputShell}>
+      <View
+        style={[styles.inputShell, focused && styles.inputFocused, error && styles.inputError]}
+      >
         {Icon && <Icon size={19} color={theme.muted} />}
         <TextInput
           accessibilityLabel={label}
@@ -88,6 +117,14 @@ export function Field({ label, icon, secureTextEntry, style, ...props }) {
           secureTextEntry={!!secureTextEntry && !visible}
           placeholderTextColor={theme.muted}
           selectionColor={theme.primary}
+          onFocus={event => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={event => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
           {...props}
         />
         {secureTextEntry && (
@@ -101,7 +138,30 @@ export function Field({ label, icon, secureTextEntry, style, ...props }) {
           </Pressable>
         )}
       </View>
+      <ErrorMessage message={error} />
     </View>
+  );
+}
+
+export function AccountLink({ prompt, label, onPress, disabled }) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.accountLink,
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={styles.description}>
+        {prompt}{' '}
+        <Text style={styles.linkLabel}>{label}</Text>
+      </Text>
+    </Pressable>
   );
 }
 
@@ -205,9 +265,14 @@ export function ErrorMessage({ message }) {
 const useStyles = themedStyles(theme =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
+    keyboard: { flex: 1 },
+    credentialsScreen: { backgroundColor: theme.welcome[0] },
     scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
+    credentialsScroll: { paddingHorizontal: 20, paddingVertical: 16 },
     content: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 24 },
+    credentialsContent: { gap: 12 },
     brand: { alignItems: 'center', gap: 12 },
+    credentialsBrand: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
     brandTile: {
       width: 60,
       height: 60,
@@ -217,6 +282,12 @@ const useStyles = themedStyles(theme =>
       justifyContent: 'center',
     },
     brandText: { fontFamily: theme.font.bold, fontSize: 18, color: theme.text },
+    brandLogo: { width: 36, height: 36, borderRadius: 10 },
+    credentialsIllustration: {
+      width: '100%',
+      height: 160,
+      alignSelf: 'center',
+    },
     card: {
       padding: 24,
       gap: 16,
@@ -227,7 +298,7 @@ const useStyles = themedStyles(theme =>
       ...theme.shadow,
     },
     intro: { gap: 6 },
-    welcome: { padding: 16, borderRadius: 14, overflow: 'hidden' },
+    credentialsCard: { padding: 18, borderRadius: 20 },
     title: {
       fontFamily: theme.font.extraBold,
       fontSize: 30,
@@ -252,6 +323,10 @@ const useStyles = themedStyles(theme =>
       paddingHorizontal: 12,
       backgroundColor: theme.background,
     },
+    inputFocused: { borderColor: theme.primary },
+    inputError: { borderColor: theme.expense },
+    accountLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    linkLabel: { fontFamily: theme.font.bold, color: theme.primary },
     eye: {
       minHeight: 44,
       minWidth: 44,
